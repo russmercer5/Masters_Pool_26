@@ -145,6 +145,53 @@ def get_leaderboard_data(player_data):
     leaderboard.sort(key=lambda x: x["total"], reverse=True)
     return leaderboard
 
+#HTML = """
+#<!DOCTYPE html>
+#<html>
+#<head>
+#    <title>Masters 2026 Standings</title>
+#    <style>
+#        body { font-family: sans-serif; background: #013220; color: white; padding: 20px; }
+#        .container { max-width: 950px; margin: auto; }
+#        table { width: 100%; border-collapse: collapse; background: #004d26; border: 2px solid #ffe600; margin-bottom: 30px; }
+#        th, td { border: 1px solid #006633; padding: 10px; text-align: center; }
+#        th { background: #ffe600; color: #013220; }
+#        .team-title { background: #00331a; text-align: left; font-size: 1.2em; font-weight: bold; border-left: 8px solid #ffe600; padding-left: 15px; }
+#        .team-total { color: #ffe600; text-align: right; padding-right: 15px; }
+#        .rank-pill { background: #013220; padding: 2px 8px; border-radius: 4px; border: 1px solid #ffe600; font-weight: bold; color: #ffe600; }
+#    </style>
+#</head>
+#<body>
+#    <div class="container">
+#        <h1 style="text-align: center;">MASTERS 2026: FAMILY POOL</h1>
+#        {% for team in leaderboard %}
+#        <div style="font-size: 1.5em; color: #ffe600; margin-bottom: 5px; font-weight: bold;">#{{ loop.index }}</div>
+#        <table>
+#            <tr class="team-title">
+#                <td colspan="2">{{ team.team_name }}</td>
+#                <td colspan="2" class="team-total">Total: ${{ "{:,.0f}".format(team.total) }}</td>
+#            </tr>
+#            <tr>
+#                <th style="text-align:left; padding-left: 20px;">PLAYER</th>
+#                <th>RANK</th>
+#                <th>SCORE</th>
+#                <th>PAYOUT</th>
+#            </tr>
+#            {% for p in team.players %}
+#            <tr>
+#                <td style="text-align:left; padding-left: 20px;">{{ p.name }} {% if p.is_alt %}(ALT){% endif %}</td>
+#                <td><span class="rank-pill">{{ p.rank }}</span></td>
+#                <td><strong>{{ p.score }}</strong></td>
+#                <td>${{ "{:,.0f}".format(p.payout) }}</td>
+#            </tr>
+#            {% endfor %}
+#        </table>
+#        {% endfor %}
+#    </div>
+#</body>
+#</html>
+#"""
+
 HTML = """
 <!DOCTYPE html>
 <html>
@@ -164,29 +211,57 @@ HTML = """
 <body>
     <div class="container">
         <h1 style="text-align: center;">MASTERS 2026: FAMILY POOL</h1>
+
         {% for team in leaderboard %}
-        <div style="font-size: 1.5em; color: #ffe600; margin-bottom: 5px; font-weight: bold;">#{{ loop.index }}</div>
+        <div style="font-size: 1.5em; color: #ffe600; margin-bottom: 5px; font-weight: bold;">
+            #{{ loop.index }}
+        </div>
+
         <table>
             <tr class="team-title">
-                <td colspan="2">{{ team.team_name }}</td>
-                <td colspan="2" class="team-total">Total: ${{ "{:,.0f}".format(team.total) }}</td>
+                <td colspan="2">
+                    {{ team.team_name or "Unnamed Team" }}
+                </td>
+                <td colspan="2" class="team-total">
+                    Total: ${{ "{:,.0f}".format(team.total or 0) }}
+                </td>
             </tr>
+
             <tr>
                 <th style="text-align:left; padding-left: 20px;">PLAYER</th>
                 <th>RANK</th>
                 <th>SCORE</th>
                 <th>PAYOUT</th>
             </tr>
-            {% for p in team.players %}
+
+            {% for p in team.players or [] %}
             <tr>
-                <td style="text-align:left; padding-left: 20px;">{{ p.name }} {% if p.is_alt %}(ALT){% endif %}</td>
-                <td><span class="rank-pill">{{ p.rank }}</span></td>
-                <td><strong>{{ p.score }}</strong></td>
-                <td>${{ "{:,.0f}".format(p.payout) }}</td>
+                <td style="text-align:left; padding-left: 20px;">
+                    {{ p.name or "Unknown Player" }}
+                    {% if p.is_alt %}(ALT){% endif %}
+                </td>
+
+                <td>
+                    <span class="rank-pill">
+                        {{ p.rank if p.rank is not none else "-" }}
+                    </span>
+                </td>
+
+                <td>
+                    <strong>
+                        {{ p.score if p.score is not none else "E" }}
+                    </strong>
+                </td>
+
+                <td>
+                    ${{ "{:,.0f}".format(p.payout or 0) }}
+                </td>
             </tr>
             {% endfor %}
+
         </table>
         {% endfor %}
+
     </div>
 </body>
 </html>
